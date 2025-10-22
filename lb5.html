@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>React Практикум: 3 задания</title>
+    <style>
+      :root { --bg:#0b1020; --card:#111831; --text:#e9ecf1; --muted:#98a2b3; --accent:#3b82f6; --ok:#22c55e; --danger:#ef4444; }
+      *{box-sizing:border-box}
+      body{margin:0; font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji"; background:var(--bg); color:var(--text)}
+      .container{max-width:1100px; margin:40px auto; padding:0 20px}
+      .title{font-size:28px; font-weight:800; letter-spacing:.3px; margin-bottom:18px}
+      .grid{display:grid; gap:20px; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr))}
+      .card{background:var(--card); border:1px solid rgba(255,255,255,.06); border-radius:16px; padding:20px; box-shadow:0 8px 24px rgba(0,0,0,.25)}
+      .card h2{margin:0 0 10px; font-size:20px;
+      .row{display:flex; align-items:center; gap:10px; flex-wrap:wrap} 
+        .ызфт
+      .btn{appearance:none; border:1px solid rgba(255,255,255,.12); background:#1b2342; color:var(--text); padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:600}
+      .btn:disabled{opacity:.5; cursor:not-allowed}
+      .btn.primary{background:var(--accent); border-color:transparent}
+      .btn.danger{background:#2a2135; border-color:#3b2a44; color:#ffd7e1}
+      input, select{background:#0f1530; border:1px solid rgba(255,255,255,.12); color:var(--text); padding:10px 12px; border-radius:10px; outline:none; width:100%}
+      ul{list-style:none; padding:0; margin:0}
+      li{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed rgba(255,255,255,.08)}
+      .muted{color:var(--muted)}
+      progress{width:100%; height:14px}
+      .counter{font-size:48px; font-weight:900}
+      .badge{display:inline-block; padding:4px 8px; border-radius:20px; background:#13325a; color:#a8d2ff; font-weight:700}}
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+      const { useState, useEffect, useMemo, useRef } = React;
+
+      /* ================= ZADANIE 1 ================= */
+      function Task1(){
+        // Цель: отработать useState, обработчики событий и условное отображение.
+        // Что сделать:
+        // Кнопки +1, −1, Reset для значения count.
+        // −1 не должен опускать счётчик ниже 0 (кнопка блокируется при count === 0).
+        // Отображать «Молодец!» когда count кратен 10.
+        // (★ Дополнительно) Поддержать горячие клавиши: ArrowUp = +1, ArrowDown = −1.
+        // Критерии проверки:
+        // Состояние меняется мгновенно, кнопки корректно блокируются, сообщение о кратности показывается только при count % 10 === 0 и count > 0.
+        // Подсказки: useState, обработчики onClick, disabled={...}, тернарный оператор для условного текста.
+
+          const [count, setCount] = React.useState(0);
+
+          return (
+                  <div>
+                    <h1>Счётчик: {count}</h1>
+                    <button onClick={() => setCount(count + 1)}>+1</button>
+                    <button onClick={() => setCount(Math.max(count - 1, 0))} disabled={count === 0}>−1</button>
+                    <button onClick={() => setCount(0)}>Reset</button>
+                    {count===18 && <p>die</p>}
+
+                    {count > 0 && count % 10 === 0 && <p>Молодец!</p>}
+                  </div>
+          );
+
+
+      }
+
+      /* ================= ZADANIE 2 ================= */
+      function Task2(){
+        //Цель: контролируемые поля ввода, списки, ключи, эффекты, localStorage.
+        //Что сделать:
+        //Поле ввода «Новая задача» и кнопка «Добавить». Enter тоже добавляет.
+        //Список задач: чекбокс «выполнено», текст, кнопка удаления.
+        //Фильтры: Все / Активные / Выполненные.
+        //Счётчик: «Всего: N | Выполнено: M».
+        //Данные должны сохраняться между перезагрузками через localStorage.
+        //Критерии проверки:
+        //После перезагрузки задачи сохраняются, фильтры работают, элементы списка имеют стабильные ключи.
+        //Подсказки: useEffect для синхронизации с localStorage, JSON.parse/stringify, event.key === 'Enter'.
+      
+        
+        
+          const [tasks, setTasks] = React.useState(() => {
+            // при первом рендере читаем из localStorage
+            const saved = localStorage.getItem("tasks");
+            return saved ? JSON.parse(saved) : [];
+          });
+
+          const [text, setText] = React.useState(""); //для новой записи
+          const [filter, setFilter] = React.useState("all"); //для кнопок фильтрующих список по состоянию заданий
+
+          // синхронизация с localStorage при каждом изменении списка tasks
+          React.useEffect(() => {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+          }, [tasks]);
+
+          const addTask = () => {
+            if (!text.trim()) return;   //trim -пробелы вначале и конце
+            const newTask = {
+              id: Date.now(),
+              text: text.trim(),
+              done: false,
+            };
+            setTasks((prev) => [...prev, newTask]); //prev - текущее состояние автоматически передаваемое в колбек setTasks
+            setText(""); //обновления состояния поля ввода
+          };
+
+          const toggleTask = (id) => {
+            setTasks((prev) =>
+                    prev.map(t => (t.id === id ? { ...t, done: !t.done } : t)) //принцип react: нельзя менять старый объект, нужно создавать новый
+            );
+          }
+          
+          const deleteTask = (id) => {
+            setTasks((prev) => prev.filter((t) => t.id !== id)); //map - для изменения, filter - для удаления, Возвращает новый массив с элементами, прошедшими проверку
+          };
+
+          const filteredTasks = tasks.filter((t) => {
+            if (filter === "active") return !t.done;
+            if (filter === "completed") return t.done;
+            return true; // all
+          });
+
+          const completedCount = tasks.filter((t) => t.done).length;
+
+          const handleKeyDown = (e) => {
+            if (e.key === "Enter") addTask();
+          };
+
+          return (
+                  <div className="card">
+                    <h2>Задание 2. Todo-список</h2>
+                    
+                    <div className="row">
+                      <input
+                              type="text"
+                              placeholder="Новая задача..."
+                              value={text}
+                              onChange={(e) => setText(e.target.value)}
+                              onKeyDown={handleKeyDown}
+                      />
+                      <button className="btn primary" onClick={addTask}>
+                        Добавить
+                      </button>
+                    </div>
+
+                    <div className="row" style={{ marginTop: 12 }}>
+                      <button
+                              className="btn"
+                              onClick={() => setFilter("all")}
+                              disabled={filter === "all"} //блок кнопки
+                      >
+                        Все
+                      </button>
+                      <button
+                              className="btn"
+                              onClick={() => setFilter("active")}
+                              disabled={filter === "active"}
+                      >
+                        Активные
+                      </button>
+                      <button
+                              className="btn"
+                              onClick={() => setFilter("completed")}
+                              disabled={filter === "completed"}
+                      >
+                        Выполненные
+                      </button>
+                    </div>
+
+                    <ul style={{ marginTop: 16 }}>
+                      {filteredTasks.length === 0 && (
+                              <li className="muted">Нет задач</li>
+                      )}
+                      {filteredTasks.map((task) => (
+                              <li key={task.id}> {/*если li удален и нумерация изменилась, то react знает где изменения в других li по key*/}
+                                <input
+                                        type="checkbox"
+                                        checked={task.done}
+                                        onChange={() => toggleTask(task.id)}
+                                />
+                                <span
+                                        style={{
+                                          textDecoration: task.done ? "line-through" : "none",
+                                          flex: 1,
+                                        }}
+                                >
+                                  {task.text}
+                                </span>
+                                <button className="btn danger" onClick={() => deleteTask(task.id)}>
+                                  ✕
+                                </button>
+                              </li>
+                      ))}
+                    </ul>
+
+                    <p style={{ marginTop: 10 }}>
+                      Всего: {tasks.length} | Выполнено: {completedCount}
+                    </p>
+                  </div>
+          );
+        
+
+      }
+
+      /* ================= ZADANIE 3 ================= */
+      function Task3() {
+        // Цель: многосоставное состояние, вычисляемые значения, условный рендеринг.
+        // Что сделать:
+        // Набор из 5 вопросов (варианты — радиокнопки). Можно взять вопросы из примера ниже или придумать свои.
+        // Кнопка Далее активна только если выбран ответ.
+        // Прогресс: «Вопрос X / 5», прогресс‑бар заполняется.
+        // Финальный экран: «Ваш результат: Y/5» и кнопка «Сыграть ещё раз».
+        // (Дополнительно) Таймер на каждый вопрос (например, 20 сек) — при истечении времени автоматически переходить далее.
+        // Критерии проверки:
+        // Нельзя «перепрыгнуть» без ответа, подсчёт баллов корректный, перезапуск сбрасывает состояние.
+        // Подсказки: массив вопросов, индексация текущего, выбранный вариант, вычисление результата в конце.
+        
+        
+        const QUESTIONS = [
+          { q: 'Какой хук используют для локального состояния?', options: ['useList', 'useState', 'useReducerize', 'useContextOnly'], answer: 1 },
+          { q: 'Какой проп обязателен для элементов списка?', options: ['className', 'style', 'key', 'id'], answer: 2 },
+          { q: 'Где верно навешивать обработчик клика?', options: ['onclick', 'onClick', 'handleClick()', 'whenClick'], answer: 1 },
+          { q: 'Какой хук подходит для синхронизации с localStorage?', options: ['useId', 'useEffect', 'useMemo', 'useTransition'], answer: 1 },
+          { q: 'Как чаще всего рендерят список?', options: ['map()', 'forEach()', 'reduce()', 'filter()'], answer: 0 },
+        ];
+
+        const [currentQuestion, setCurrentQuestion] = React.useState(0);
+        const [selectedOption, setSelectedOption] = React.useState(null);
+        const [score, setScore] = React.useState(0);
+        const [timeLeft, setTimeLeft] = React.useState(20);
+        const [quizFinished, setQuizFinished] = React.useState(false);
+        const [quizStarted, setQuizStarted] = React.useState(false);
+        
+
+        // Таймер
+        React.useEffect(() => {
+          if (!quizStarted || quizFinished || currentQuestion >= QUESTIONS.length) return;
+
+          const timer = setInterval(() => {
+            setTimeLeft(prev => {
+              if (prev <= 1) {
+                handleNextQuestion();
+                return 20;
+              }
+              return prev - 1;
+            });
+          }, 1000);
+
+          return () => clearInterval(timer);
+        }, [currentQuestion, quizFinished, quizStarted]); {/*зависимости - при изменении чего useeffect перезапускается*/}
+
+        const handleOptionSelect = (optionIndex) => {
+          setSelectedOption(optionIndex);
+        };
+
+        const handleNextQuestion = () => {
+          if (selectedOption === QUESTIONS[currentQuestion].answer) {
+            setScore(prev => prev + 1);
+          }
+
+          if (currentQuestion + 1 < QUESTIONS.length) {
+            setCurrentQuestion(prev => prev + 1);
+            setSelectedOption(null);
+            setTimeLeft(20);
+          } else {
+            setQuizFinished(true);
+          }
+        };
+
+        const handleRestart = () => {
+          setCurrentQuestion(0);
+          setSelectedOption(null);
+          setScore(0);
+          setTimeLeft(20);
+          setQuizFinished(false);
+          setQuizStarted(true);
+        };
+
+        const progress = ((currentQuestion + 1) / QUESTIONS.length) * 100;
+
+        const handleStartQuiz = () => {
+          setQuizStarted(true);
+          setCurrentQuestion(0);
+          setSelectedOption(null);
+          setScore(0);
+          setTimeLeft(20);
+          setQuizFinished(false);
+        };
+
+        if (!quizStarted) {
+          return (
+                  <div className="card">
+                    <h2>Мини-квиз по React</h2>
+                    <div style={{ textAlign: 'center', padding: '2rem' }}>
+                      <button className="btn primary" onClick={handleStartQuiz}>
+                        Начать тест
+                      </button>
+                    </div>
+                  </div>
+          );
+        }
+
+
+        
+        
+        if (quizFinished) {
+          return (
+                  <div className="card">
+                    <h2>Мини-квиз по React</h2>
+                    <div style={{ textAlign: 'center', padding: '2rem' }}>
+                      <h3>Ваш результат: {score}/{QUESTIONS.length}</h3>
+                      <button className="btn primary" onClick={handleRestart}>
+                        Сыграть ещё раз
+                      </button>
+                    </div>
+                  </div>
+          );
+        }
+
+        const question = QUESTIONS[currentQuestion];
+
+        return (
+                <div className="card">
+                  <h2>Мини-квиз по React</h2>
+
+                  {/* Прогресс-бар и таймер */}
+                  <div style={{ marginBottom: '1rem' }}>
+                    <div className="row" style={{ justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+          <span className="muted">
+            Вопрос {currentQuestion + 1} / {QUESTIONS.length}
+          </span>
+                      <div className="badge" style={{
+                        background: timeLeft <= 5 ? 'var(--danger)' : '#1b2342'
+                      }}>
+                        {timeLeft} сек
+                      </div>
+                    </div>
+                    <progress value={progress} max="100" />
+                  </div>
+
+                  {/* Вопрос */}
+                  <h3 style={{ marginBottom: '1.5rem' }}>{question.q}</h3>
+
+                  {/* Варианты ответов */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.5rem' }}>
+                    {question.options.map((option, index) => (
+                            <label
+                                    key={index}
+                                    style={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      padding: '12px',
+                                      border: `2px solid ${
+                                              selectedOption === index ? 'var(--accent)' : 'rgba(255,255,255,0.1)'
+                                      }`,
+                                      borderRadius: '10px',
+                                      cursor: 'pointer',
+                                      background: selectedOption === index ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
+                                      transition: 'all 0.2s'
+                                    }}
+                            >
+                              <input
+                                      type="radio"
+                                      name="quiz-option"
+                                      value={index}
+                                      checked={selectedOption === index}
+                                      onChange={() => handleOptionSelect(index)}
+                                      style={{ marginRight: '12px' }}
+                              />
+                              {option}
+                            </label>
+                    ))}
+                  </div>
+
+                  {/* Кнопка Далее */}
+                  <button
+                          className="btn primary"
+                          onClick={handleNextQuestion}
+                          disabled={selectedOption === null}
+                          style={{ width: '100%' }}
+                  >
+                    {currentQuestion === QUESTIONS.length - 1 ? 'Завершить' : 'Далее'}
+                  </button>
+
+                  {/* Подсказка */}
+                  {selectedOption === null && (
+                          <p className="muted" style={{ marginTop: '1rem', textAlign: 'center' }}>
+                             Выберите ответ чтобы продолжить
+                          </p>
+                  )}
+                </div>
+        );
+      }
+
+      
+      function App(){
+        return (
+          <div className="container">
+            <div className="title">React.js Практикум: 3 задания (всё в браузере)</div>
+            <div className="grid">
+              <Task1 />
+              <Task2 />
+              <Task3 />
+            <div className="card">            
+                <h2>В функции задания должен происходить рендер блока класса "card"</h2>
+                блоки задания
+            </div>
+           </div>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App/>);
+    </script>
+  </body>
+</html>
+
